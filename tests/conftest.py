@@ -27,6 +27,9 @@ from tests.support.targets import (
 )
 
 pytest_plugins: list[str] = []
+_COLLECTED_REQUIREMENT_IDS_KEY = pytest.StashKey[set[str]]()
+_TEST_SUMMARY_KEY = pytest.StashKey[str]()
+_UNCOVERED_REQUIREMENTS_KEY = pytest.StashKey[list[str]]()
 _SUMMARY_OUTCOME_ORDER = ("failed", "error", "passed", "skipped", "xfailed", "xpassed")
 _REPORT_IMPORTANCE_PROPERTY = "importance"
 _REPORT_SUMMARY_KEY_PROPERTY = "summary_key"
@@ -143,7 +146,7 @@ def pytest_collection_modifyitems(
     requested_authentication = (
         None if authentication_scope == "all" else Authentication(authentication_scope)
     )
-    cast(Any, config)._instaloader_collected_requirement_ids = {
+    config.stash[_COLLECTED_REQUIREMENT_IDS_KEY] = {
         marker.args[0]
         for item in items
         for marker in item.iter_markers("requirement_id")
@@ -151,7 +154,7 @@ def pytest_collection_modifyitems(
     selected_items: list[pytest.Item] = []
     deselected_items: list[pytest.Item] = []
     for item_index, item in enumerate(items):
-        cast(Any, item)._instaloader_summary_key = f"{item_index}:{item.nodeid}"
+        item.stash[_TEST_SUMMARY_KEY] = f"{item_index}:{item.nodeid}"
         requirement_marker = item.get_closest_marker("requirement_id")
         if requirement_marker:
             requirement_id = requirement_marker.args[0]
@@ -192,7 +195,7 @@ def pytest_runtest_makereport(
     report.user_properties.append(
         (
             _REPORT_SUMMARY_KEY_PROPERTY,
-            cast(Any, item)._instaloader_summary_key,
+            item.stash[_TEST_SUMMARY_KEY],
         )
     )
     report.user_properties.append(
@@ -201,10 +204,8 @@ def pytest_runtest_makereport(
 
 
 def pytest_collection_finish(session: pytest.Session) -> None:
-    covered: set[str] = getattr(
-        session.config, "_instaloader_collected_requirement_ids", set()
-    )
-    cast(Any, session.config)._instaloader_uncovered_requirements = [
+    covered = session.config.stash.get(_COLLECTED_REQUIREMENT_IDS_KEY, set())
+    session.config.stash[_UNCOVERED_REQUIREMENTS_KEY] = [
         requirement_id
         for requirement_id in REQUIREMENTS
         if requirement_id not in covered
@@ -212,9 +213,7 @@ def pytest_collection_finish(session: pytest.Session) -> None:
 
 
 def _report_uncovered_requirements(terminalreporter: Any) -> None:
-    uncovered: list[str] = getattr(
-        terminalreporter.config, "_instaloader_uncovered_requirements", []
-    )
+    uncovered = terminalreporter.config.stash.get(_UNCOVERED_REQUIREMENTS_KEY, [])
     if not uncovered:
         return
     terminalreporter.section("uncovered requirements", yellow=True)

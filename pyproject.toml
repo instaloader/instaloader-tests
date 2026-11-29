@@ -18,6 +18,9 @@ dev = [
 [tool.poetry]
 package-mode = false
 
+[tool.ruff.lint]
+extend-select = ["SLF001"]
+
 [tool.mypy]
 files = ["tests"]
 namespace_packages = true
