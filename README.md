@@ -92,10 +92,15 @@ unattended CI execution.
 
 ### Running the suite locally
 
+Python 3.13 or newer is required. The project supports Poetry 2.1.2 and current
+Poetry releases. On Debian trixie, Poetry 2.1.2 is available from the `poetry`
+package. Alternatively, install a current release with `python -m pip install poetry`.
+Upstream Poetry 2.1.2 has a wheel path traversal vulnerability fixed in 2.3.3;
+prefer a fixed release, and only install trusted dependencies when using 2.1.2.
+
 Install the project and collect the test suite:
 
 ```bash
-python -m pip install poetry
 poetry install --with dev
 poetry run pytest --collect-only
 ```
