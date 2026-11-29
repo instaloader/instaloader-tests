@@ -24,10 +24,10 @@ jobs:
           poetry install --no-root --extras dev
 
       - name: Check lint
-        run: poetry run ruff check .
+        run: poetry run ruff check
 
       - name: Check formatting
-        run: poetry run ruff format --check .
+        run: poetry run ruff format --check
 
       - name: Check types
         run: poetry run mypy
