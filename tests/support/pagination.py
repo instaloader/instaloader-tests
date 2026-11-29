@@ -1,8 +1,8 @@
 import itertools
 from collections.abc import Iterable, Iterator
 
-from instaloader import NodeIterator
 import pytest
+from instaloader import NodeIterator
 
 FIRST_PAGE_SIZE = 12
 

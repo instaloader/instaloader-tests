@@ -9,7 +9,7 @@ The integration requirements are documented in `tests/support/requirements_map.p
 and focus only on Instagram-access-related behavior.
 
 The test suite is intended to be user-friendly, modern Python style compliant
-(typing, Black formatting), and practical without unnecessary over-engineering.
+(typing, Ruff formatting), and practical without unnecessary over-engineering.
 It is expected to support:
 
 - execution up to a configurable importance level;
@@ -64,7 +64,7 @@ this repository and should be reflected in the eventual test configuration, for
 example by keeping those tests behind explicit markers or explicit local-only
 commands that CI never enables.
 
-The current GitHub Actions workflow therefore installs the project, runs Black
+The current GitHub Actions workflow therefore installs the project, runs Ruff
 and mypy, and performs pytest collection only.
 
 ## Integration Test Execution

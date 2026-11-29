@@ -11,15 +11,15 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-  "black~=26.5",
   "mypy~=2.3",
+  "ruff",
 ]
 
 [tool.poetry]
 package-mode = false
 
-[tool.black]
-target-version = ["py313"]
+[tool.ruff.lint]
+extend-select = ["SLF001"]
 
 [tool.mypy]
 files = ["tests"]

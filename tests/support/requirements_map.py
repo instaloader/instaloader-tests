@@ -14,9 +14,9 @@ profile. Paginated behavior is split into a first-page requirement (one page of
 items) and a further-pages requirement (the first 50 items).
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
-from typing import Callable
 
 import pytest
 
