@@ -732,4 +732,4 @@ dev = ["mypy", "ruff"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13"
-content-hash = "85452f680940467c8f6539cd6ede76bd7bf5964d7026c1fa0baa5226fb60805d"
+content-hash = "288fe538c02a2e33d6bdd0e2df8b39b22f2a0d04d1cd9129078095ee7879d48c"
