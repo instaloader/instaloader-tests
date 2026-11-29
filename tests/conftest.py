@@ -1,7 +1,7 @@
 from collections import defaultdict
 from collections.abc import Generator
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Never, TypeVar, cast
 
 import instaloader
 import pytest
@@ -26,6 +26,8 @@ from tests.support.targets import (
     target_option,
 )
 
+_ChoiceT = TypeVar("_ChoiceT", bound=str)
+
 pytest_plugins: list[str] = []
 _COLLECTED_REQUIREMENT_IDS_KEY = pytest.StashKey[set[str]]()
 _TEST_SUMMARY_KEY = pytest.StashKey[str]()
@@ -41,6 +43,32 @@ _SUMMARY_OUTCOME_PRECEDENCE = {
     "xfailed": 4,
     "skipped": 5,
 }
+_MAX_IMPORTANCE_CHOICES = tuple(importance.name.lower() for importance in Importance)
+_AUTHENTICATION_CHOICES = tuple(
+    authentication.value for authentication in Authentication
+)
+_POST_CHECKER_CHOICES = tuple(POST_CHECKERS)
+
+
+def _raise_unknown_authentication(value: Never) -> Never:
+    raise pytest.UsageError(f"Unknown authentication variant: {value}")
+
+
+def _get_string_option(config: pytest.Config, name: str) -> str | None:
+    value = config.getoption(name)
+    if value is None or isinstance(value, str):
+        return value
+    raise pytest.UsageError(f"{name} must be a string")
+
+
+def _get_choice_option(
+    config: pytest.Config, name: str, choices: tuple[_ChoiceT, ...]
+) -> _ChoiceT:
+    value = config.getoption(name)
+    for choice in choices:
+        if isinstance(value, str) and value == choice:
+            return choice
+    raise pytest.UsageError(f"invalid value for {name}: {value!r}")
 
 
 def _authentication_label(item: pytest.Item) -> Authentication | None:
@@ -92,7 +120,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--max-importance",
         action="store",
         default=Importance.VERYLOW.name.lower(),
-        choices=[importance.name.lower() for importance in Importance],
+        choices=_MAX_IMPORTANCE_CHOICES,
         help="maximum importance level to execute",
     )
     parser.addoption(
@@ -118,14 +146,14 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--authentication",
         action="store",
         default="all",
-        choices=["all", *[authentication.value for authentication in Authentication]],
+        choices=("all", *_AUTHENTICATION_CHOICES),
         help="authentication scope to execute: all, anonymous, or logged_in only",
     )
     parser.addoption(
         "--post-checker",
         action="store",
         default="download",
-        choices=sorted(POST_CHECKERS),
+        choices=_POST_CHECKER_CHOICES,
         help="post validation mode to execute: download (default) or fast",
     )
     parser.addoption(
@@ -141,8 +169,16 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 def pytest_collection_modifyitems(
     config: pytest.Config, items: list[pytest.Item]
 ) -> None:
-    max_importance = config.getoption("--max-importance")
-    authentication_scope = config.getoption("--authentication")
+    max_importance = _get_choice_option(
+        config,
+        "--max-importance",
+        _MAX_IMPORTANCE_CHOICES,
+    )
+    authentication_scope = _get_choice_option(
+        config,
+        "--authentication",
+        ("all", *_AUTHENTICATION_CHOICES),
+    )
     requested_authentication = (
         None if authentication_scope == "all" else Authentication(authentication_scope)
     )
@@ -292,24 +328,26 @@ def pytest_terminal_summary(terminalreporter: Any) -> None:
 @pytest.fixture(scope="session")
 def integration_targets(pytestconfig: pytest.Config) -> IntegrationTargets:
     return load_targets(
-        public_profile=pytestconfig.getoption(
-            target_option("public_profile").option_name
+        public_profile=_get_string_option(
+            pytestconfig, target_option("public_profile").option_name
         ),
-        private_profile=pytestconfig.getoption(
-            target_option("private_profile").option_name
+        private_profile=_get_string_option(
+            pytestconfig, target_option("private_profile").option_name
         ),
-        public_shortcode=pytestconfig.getoption(
-            target_option("public_shortcode").option_name
+        public_shortcode=_get_string_option(
+            pytestconfig, target_option("public_shortcode").option_name
         ),
-        hashtag=pytestconfig.getoption(target_option("hashtag").option_name),
-        location_id=pytestconfig.getoption(target_option("location_id").option_name),
+        hashtag=_get_string_option(pytestconfig, target_option("hashtag").option_name),
+        location_id=_get_string_option(
+            pytestconfig, target_option("location_id").option_name
+        ),
     )
 
 
 @pytest.fixture(scope="session")
 def session_credentials(pytestconfig: pytest.Config) -> SessionCredentials | None:
-    username = pytestconfig.getoption("--username")
-    sessionfile = pytestconfig.getoption("--sessionfile")
+    username = _get_string_option(pytestconfig, "--username")
+    sessionfile = _get_string_option(pytestconfig, "--sessionfile")
     if username and sessionfile:
         sessionfile = str(
             pytestconfig.invocation_params.dir / Path(sessionfile).expanduser()
@@ -322,7 +360,9 @@ def session_credentials(pytestconfig: pytest.Config) -> SessionCredentials | Non
 
 @pytest.fixture(scope="session")
 def max_items(pytestconfig: pytest.Config) -> int:
-    max_items_option = int(pytestconfig.getoption("--max-items"))
+    max_items_option = pytestconfig.getoption("--max-items")
+    if not isinstance(max_items_option, int):
+        raise pytest.UsageError("--max-items must be an integer")
     if max_items_option <= 12:
         raise pytest.UsageError("--max-items must be greater than 12")
     return max_items_option
@@ -360,7 +400,12 @@ def logged_in_instaloader(
 
 @pytest.fixture()
 def active_authentication(request: pytest.FixtureRequest) -> Authentication:
-    return request.param
+    try:
+        return Authentication(request.param)
+    except ValueError as error:
+        raise pytest.UsageError(
+            f"Unknown authentication variant: {request.param!r}"
+        ) from error
 
 
 @pytest.fixture()
@@ -368,16 +413,23 @@ def active_instaloader(
     request: pytest.FixtureRequest,
     active_authentication: Authentication,
 ) -> instaloader.Instaloader:
-    if active_authentication is Authentication.ANONYMOUS:
-        return request.getfixturevalue("anonymous_instaloader")
-    if active_authentication is Authentication.LOGGED_IN:
-        return request.getfixturevalue("logged_in_instaloader")
-    raise pytest.UsageError(f"Unknown authentication variant: {active_authentication}")
+    match active_authentication:
+        case Authentication.ANONYMOUS:
+            fixture_name = "anonymous_instaloader"
+        case Authentication.LOGGED_IN:
+            fixture_name = "logged_in_instaloader"
+        case _:
+            _raise_unknown_authentication(active_authentication)
+    loader = request.getfixturevalue(fixture_name)
+    if not isinstance(loader, instaloader.Instaloader):
+        pytest.fail(f"{fixture_name} fixture returned an invalid value", pytrace=False)
+    return loader
 
 
 @pytest.fixture(scope="session")
 def post_checker_name(pytestconfig: pytest.Config) -> PostCheckerName:
-    return pytestconfig.getoption("--post-checker")
+    value = _get_choice_option(pytestconfig, "--post-checker", _POST_CHECKER_CHOICES)
+    return value
 
 
 @pytest.fixture(scope="session")

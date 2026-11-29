@@ -36,11 +36,8 @@ max-returns = 8
 files = ["tests"]
 namespace_packages = true
 python_version = "3.13"
+strict = true
 warn_unused_configs = true
-
-[[tool.mypy.overrides]]
-module = ["instaloader", "instaloader.*"]
-ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 addopts = ["-ra", "--tb=line", "-v", "--no-fold-skipped"]

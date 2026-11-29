@@ -17,8 +17,11 @@ items) and a further-pages requirement (the first 50 items).
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
+from typing import TypeVar
 
 import pytest
+
+_TestFunction = TypeVar("_TestFunction", bound=Callable[..., object])
 
 
 class Importance(IntEnum):
@@ -332,7 +335,7 @@ def is_importance_enabled(
 
 def requirement(
     requirement_id: str,
-) -> Callable[[Callable[..., object]], Callable[..., object]]:
+) -> Callable[[_TestFunction], _TestFunction]:
     if requirement_id not in REQUIREMENTS:
         raise pytest.UsageError(f"Unknown requirement_id marker: {requirement_id}")
     variants = REQUIREMENTS[requirement_id]
@@ -348,12 +351,13 @@ def requirement(
         for variant in variants
     ]
 
-    def decorator(test_function: Callable[..., object]) -> Callable[..., object]:
+    def decorator(test_function: _TestFunction) -> _TestFunction:
         marked = pytest.mark.usefixtures("active_authentication")(test_function)
         marked = pytest.mark.parametrize(
             "active_authentication", params, indirect=True
         )(marked)
         marked = pytest.mark.requirement_id(requirement_id)(marked)
-        return pytest.mark.integration(marked)
+        marked_integration: _TestFunction = pytest.mark.integration(marked)
+        return marked_integration
 
     return decorator

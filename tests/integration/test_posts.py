@@ -10,12 +10,13 @@ from tests.support.post_checkers import (
     assert_post_basic_information,
 )
 from tests.support.requirements_map import requirement
+from tests.support.targets import IntegrationTargets
 
 
 @pytest.fixture()
 def shortcode_post(
     active_instaloader: instaloader.Instaloader,
-    integration_targets,
+    integration_targets: IntegrationTargets,
 ) -> instaloader.Post:
     shortcode = integration_targets.require("public_shortcode")
     return instaloader.Post.from_shortcode(active_instaloader.context, shortcode)
