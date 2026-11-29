@@ -143,7 +143,7 @@ def pytest_collection_modifyitems(
     requested_authentication = (
         None if authentication_scope == "all" else Authentication(authentication_scope)
     )
-    config._instaloader_collected_requirement_ids = {
+    cast(Any, config)._instaloader_collected_requirement_ids = {
         marker.args[0]
         for item in items
         for marker in item.iter_markers("requirement_id")
@@ -151,7 +151,7 @@ def pytest_collection_modifyitems(
     selected_items: list[pytest.Item] = []
     deselected_items: list[pytest.Item] = []
     for item_index, item in enumerate(items):
-        item._instaloader_summary_key = f"{item_index}:{item.nodeid}"
+        cast(Any, item)._instaloader_summary_key = f"{item_index}:{item.nodeid}"
         requirement_marker = item.get_closest_marker("requirement_id")
         if requirement_marker:
             requirement_id = requirement_marker.args[0]
@@ -192,7 +192,7 @@ def pytest_runtest_makereport(
     report.user_properties.append(
         (
             _REPORT_SUMMARY_KEY_PROPERTY,
-            item._instaloader_summary_key,
+            cast(Any, item)._instaloader_summary_key,
         )
     )
     report.user_properties.append(
@@ -204,7 +204,7 @@ def pytest_collection_finish(session: pytest.Session) -> None:
     covered: set[str] = getattr(
         session.config, "_instaloader_collected_requirement_ids", set()
     )
-    session.config._instaloader_uncovered_requirements = [
+    cast(Any, session.config)._instaloader_uncovered_requirements = [
         requirement_id
         for requirement_id in REQUIREMENTS
         if requirement_id not in covered
