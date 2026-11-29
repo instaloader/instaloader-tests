@@ -96,7 +96,7 @@ Install the project and collect the test suite:
 
 ```bash
 python -m pip install poetry
-poetry install --no-root --extras dev
+poetry install --with dev
 poetry run pytest --collect-only
 ```
 
