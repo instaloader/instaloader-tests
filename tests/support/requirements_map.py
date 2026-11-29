@@ -89,7 +89,7 @@ REQUIREMENTS: dict[str, list[RequirementVariant]] = {
     # (first 50)
     "profile-posts-further-pages": [
         RequirementVariant(Authentication.LOGGED_IN, Importance.CRITICAL),
-        RequirementVariant(Authentication.ANONYMOUS, Importance.MEDIUM),
+        RequirementVariant(Authentication.ANONYMOUS, Importance.HIGH),
     ],
     # Download Targets / Profile / Private Profile Picture
     # Instaloader shall be able to download the profile picture of a private
