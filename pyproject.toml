@@ -18,9 +18,6 @@ dev = [
 [tool.poetry]
 package-mode = false
 
-[tool.ruff.lint]
-select = ["E4", "E7", "E9", "F"]
-
 [tool.mypy]
 files = ["tests"]
 namespace_packages = true

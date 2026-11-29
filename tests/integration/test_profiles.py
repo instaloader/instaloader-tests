@@ -5,8 +5,8 @@ import instaloader
 import pytest
 from instaloader.exceptions import PrivateProfileNotFollowedException
 
-from tests.support.post_checkers import PostChecker
 from tests.support.pagination import first_page, further_pages
+from tests.support.post_checkers import PostChecker
 from tests.support.requirements_map import Authentication, requirement
 from tests.support.targets import IntegrationTargets
 

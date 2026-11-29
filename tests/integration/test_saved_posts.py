@@ -1,8 +1,9 @@
 from pathlib import Path
 
 import instaloader
-from tests.support.post_checkers import PostChecker
+
 from tests.support.pagination import first_page, further_pages
+from tests.support.post_checkers import PostChecker
 from tests.support.requirements_map import requirement
 
 

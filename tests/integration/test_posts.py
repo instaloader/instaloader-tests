@@ -3,12 +3,12 @@ from pathlib import Path
 import instaloader
 import pytest
 
+from tests.support.pagination import first_page, further_pages
 from tests.support.post_checkers import (
     PostChecker,
     PostCheckerName,
     assert_post_basic_information,
 )
-from tests.support.pagination import first_page, further_pages
 from tests.support.requirements_map import requirement
 
 
