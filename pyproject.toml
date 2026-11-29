@@ -16,11 +16,21 @@ package-mode = false
 optional = true
 
 [tool.poetry.group.dev.dependencies]
+black = "~=26.5"
 mypy = "~=2.3"
-ruff = "*"
+pylint = "~=4.0"
 
-[tool.ruff.lint]
-extend-select = ["SLF001"]
+[tool.pylint.messages_control]
+disable = [
+  "missing-class-docstring",
+  "missing-function-docstring",
+  "missing-module-docstring",
+  "redefined-outer-name",  # pytest fixture arguments
+  "too-many-locals",
+]
+
+[tool.pylint.design]
+max-returns = 8
 
 [tool.mypy]
 files = ["tests"]

@@ -1,6 +1,5 @@
-from pathlib import Path
-
 import instaloader
+import pytest
 
 from tests.support.pagination import first_page, further_pages
 from tests.support.post_checkers import PostChecker
@@ -9,10 +8,10 @@ from tests.support.targets import IntegrationTargets
 
 
 @requirement("location-posts-first-page-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_location_first_page_posts_download(
     active_instaloader: instaloader.Instaloader,
     integration_targets: IntegrationTargets,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     location_id = integration_targets.require("location_id")
@@ -23,11 +22,11 @@ def test_location_first_page_posts_download(
 
 
 @requirement("location-posts-further-pages-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_location_further_pages_posts_download(
     active_instaloader: instaloader.Instaloader,
     integration_targets: IntegrationTargets,
     max_items: int,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     location_id = integration_targets.require("location_id")

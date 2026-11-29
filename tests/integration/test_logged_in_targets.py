@@ -1,6 +1,5 @@
-from pathlib import Path
-
 import instaloader
+import pytest
 
 from tests.support.pagination import first_page, further_pages
 from tests.support.post_checkers import PostChecker
@@ -8,9 +7,9 @@ from tests.support.requirements_map import requirement
 
 
 @requirement("feed-first-page-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_feed_first_page_posts_download(
     active_instaloader: instaloader.Instaloader,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in first_page(active_instaloader.get_feed_posts(), "feed"):
@@ -18,10 +17,10 @@ def test_feed_first_page_posts_download(
 
 
 @requirement("feed-further-pages-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_feed_further_pages_posts_download(
     active_instaloader: instaloader.Instaloader,
     max_items: int,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in further_pages(active_instaloader.get_feed_posts(), max_items, "feed"):
@@ -29,9 +28,9 @@ def test_feed_further_pages_posts_download(
 
 
 @requirement("stories-first-page-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_visible_stories_first_page_download(
     active_instaloader: instaloader.Instaloader,
-    output_dir: Path,
 ) -> None:
     for story in first_page(active_instaloader.get_stories(), "visible stories"):
         first_item = next(iter(story.get_items()), None)
@@ -40,10 +39,10 @@ def test_visible_stories_first_page_download(
 
 
 @requirement("stories-further-pages-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_visible_stories_further_pages_download(
     active_instaloader: instaloader.Instaloader,
     max_items: int,
-    output_dir: Path,
 ) -> None:
     for story in further_pages(
         active_instaloader.get_stories(), max_items, "visible stories"

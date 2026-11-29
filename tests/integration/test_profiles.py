@@ -1,5 +1,4 @@
 import itertools
-from pathlib import Path
 
 import instaloader
 import pytest
@@ -99,19 +98,19 @@ def test_private_profile_from_id(
 
 
 @requirement("profile-picture-public")
+@pytest.mark.usefixtures("output_dir")
 def test_public_profile_from_id_picture_download(
     active_instaloader: instaloader.Instaloader,
     public_profile_from_id: instaloader.Profile,
-    output_dir: Path,
 ) -> None:
     active_instaloader.download_profilepic(public_profile_from_id)
 
 
 @requirement("profile-posts-first-page-public")
+@pytest.mark.usefixtures("output_dir")
 def test_public_profile_from_id_first_page_posts_download(
     active_instaloader: instaloader.Instaloader,
     public_profile_from_id: instaloader.Profile,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in first_page(
@@ -123,11 +122,11 @@ def test_public_profile_from_id_first_page_posts_download(
 
 
 @requirement("profile-posts-further-pages")
+@pytest.mark.usefixtures("output_dir")
 def test_public_profile_from_id_further_pages_posts_download(
     active_instaloader: instaloader.Instaloader,
     public_profile_from_id: instaloader.Profile,
     max_items: int,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in further_pages(
@@ -140,19 +139,19 @@ def test_public_profile_from_id_further_pages_posts_download(
 
 
 @requirement("profile-picture-private-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_private_profile_from_id_picture_download(
     active_instaloader: instaloader.Instaloader,
     private_profile_from_id: instaloader.Profile,
-    output_dir: Path,
 ) -> None:
     active_instaloader.download_profilepic(private_profile_from_id)
 
 
 @requirement("profile-posts-first-page-private-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_private_profile_from_id_first_page_posts_download(
     active_instaloader: instaloader.Instaloader,
     private_profile_from_id: instaloader.Profile,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     try:
@@ -167,11 +166,11 @@ def test_private_profile_from_id_first_page_posts_download(
 
 
 @requirement("profile-posts-further-pages-private-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_private_profile_from_id_further_pages_posts_download(
     active_instaloader: instaloader.Instaloader,
     private_profile_from_id: instaloader.Profile,
     max_items: int,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     try:
@@ -187,19 +186,19 @@ def test_private_profile_from_id_further_pages_posts_download(
 
 
 @requirement("profile-picture-public")
+@pytest.mark.usefixtures("output_dir")
 def test_public_profile_picture_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
-    output_dir: Path,
 ) -> None:
     active_instaloader.download_profilepic(public_profile)
 
 
 @requirement("profile-posts-first-page-public")
+@pytest.mark.usefixtures("output_dir")
 def test_public_profile_first_page_posts_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in first_page(
@@ -211,11 +210,11 @@ def test_public_profile_first_page_posts_download(
 
 
 @requirement("profile-posts-further-pages")
+@pytest.mark.usefixtures("output_dir")
 def test_public_profile_further_pages_posts_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
     max_items: int,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in further_pages(
@@ -228,19 +227,19 @@ def test_public_profile_further_pages_posts_download(
 
 
 @requirement("profile-picture-private-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_private_profile_picture_download(
     active_instaloader: instaloader.Instaloader,
     private_profile: instaloader.Profile,
-    output_dir: Path,
 ) -> None:
     active_instaloader.download_profilepic(private_profile)
 
 
 @requirement("profile-posts-first-page-private-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_private_profile_first_page_posts_download(
     active_instaloader: instaloader.Instaloader,
     private_profile: instaloader.Profile,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     try:
@@ -255,11 +254,11 @@ def test_private_profile_first_page_posts_download(
 
 
 @requirement("profile-posts-further-pages-private-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_private_profile_further_pages_posts_download(
     active_instaloader: instaloader.Instaloader,
     private_profile: instaloader.Profile,
     max_items: int,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     try:
@@ -275,10 +274,10 @@ def test_private_profile_further_pages_posts_download(
 
 
 @requirement("profile-tagged-posts-first-page")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_tagged_posts_first_page_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in first_page(
@@ -288,11 +287,11 @@ def test_profile_tagged_posts_first_page_download(
 
 
 @requirement("profile-tagged-posts-further-pages")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_tagged_posts_further_pages_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
     max_items: int,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in further_pages(
@@ -304,10 +303,10 @@ def test_profile_tagged_posts_further_pages_download(
 
 
 @requirement("profile-reels-first-page")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_reels_first_page_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in first_page(
@@ -317,11 +316,11 @@ def test_profile_reels_first_page_download(
 
 
 @requirement("profile-reels-further-pages")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_reels_further_pages_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
     max_items: int,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in further_pages(
@@ -333,10 +332,10 @@ def test_profile_reels_further_pages_download(
 
 
 @requirement("profile-igtv-first-page")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_igtv_first_page_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in first_page(
@@ -348,11 +347,11 @@ def test_profile_igtv_first_page_download(
 
 
 @requirement("profile-igtv-further-pages")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_igtv_further_pages_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
     max_items: int,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     for post in further_pages(
@@ -365,10 +364,10 @@ def test_profile_igtv_further_pages_download(
 
 
 @requirement("profile-stories-first-page-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_stories_first_page_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
-    output_dir: Path,
 ) -> None:
     stories = list(
         itertools.islice(active_instaloader.get_stories([public_profile.userid]), 1)
@@ -386,11 +385,11 @@ def test_profile_stories_first_page_download(
 
 
 @requirement("profile-stories-further-pages-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_stories_further_pages_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
     max_items: int,
-    output_dir: Path,
 ) -> None:
     stories = list(
         itertools.islice(active_instaloader.get_stories([public_profile.userid]), 1)
@@ -409,10 +408,10 @@ def test_profile_stories_further_pages_download(
 
 
 @requirement("profile-highlights-cover-picture-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_highlight_cover_picture_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
-    output_dir: Path,
 ) -> None:
     highlight = next(iter(active_instaloader.get_highlights(public_profile)), None)
     if highlight is None:
@@ -426,10 +425,10 @@ def test_profile_highlight_cover_picture_download(
 
 
 @requirement("profile-highlights-first-page-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_highlights_first_page_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
-    output_dir: Path,
 ) -> None:
     for highlight in first_page(
         active_instaloader.get_highlights(public_profile),
@@ -443,11 +442,11 @@ def test_profile_highlights_first_page_download(
 
 
 @requirement("profile-highlights-further-pages-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_profile_highlights_further_pages_download(
     active_instaloader: instaloader.Instaloader,
     public_profile: instaloader.Profile,
     max_items: int,
-    output_dir: Path,
 ) -> None:
     for highlight in further_pages(
         active_instaloader.get_highlights(public_profile),

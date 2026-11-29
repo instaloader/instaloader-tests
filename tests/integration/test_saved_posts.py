@@ -1,6 +1,5 @@
-from pathlib import Path
-
 import instaloader
+import pytest
 
 from tests.support.pagination import first_page, further_pages
 from tests.support.post_checkers import PostChecker
@@ -8,9 +7,9 @@ from tests.support.requirements_map import requirement
 
 
 @requirement("saved-posts-first-page-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_saved_posts_first_page_download(
     logged_in_instaloader: instaloader.Instaloader,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     profile = instaloader.Profile.own_profile(logged_in_instaloader.context)
@@ -21,10 +20,10 @@ def test_saved_posts_first_page_download(
 
 
 @requirement("saved-posts-further-pages-logged-in")
+@pytest.mark.usefixtures("output_dir")
 def test_saved_posts_further_pages_download(
     logged_in_instaloader: instaloader.Instaloader,
     max_items: int,
-    output_dir: Path,
     post_checker: PostChecker,
 ) -> None:
     profile = instaloader.Profile.own_profile(logged_in_instaloader.context)

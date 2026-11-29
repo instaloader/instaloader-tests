@@ -22,10 +22,10 @@ def shortcode_post(
 
 
 @requirement("post-basic-information")
+@pytest.mark.usefixtures("output_dir")
 def test_public_shortcode_caption_and_date_accessible(
     active_instaloader: instaloader.Instaloader,
     shortcode_post: instaloader.Post,
-    output_dir: Path,
     post_checker_name: PostCheckerName,
     post_checker: PostChecker,
 ) -> None:

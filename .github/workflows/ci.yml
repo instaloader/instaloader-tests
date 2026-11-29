@@ -24,10 +24,10 @@ jobs:
           poetry install --with dev
 
       - name: Check lint
-        run: poetry run ruff check
+        run: poetry run pylint tests tests/integration/*.py
 
       - name: Check formatting
-        run: poetry run ruff format --check
+        run: poetry run black --check .
 
       - name: Check types
         run: poetry run mypy

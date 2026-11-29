@@ -185,9 +185,7 @@ def pytest_collection_modifyitems(
 
 
 @pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_makereport(
-    item: pytest.Item, call: pytest.CallInfo[None]
-) -> Generator[None]:
+def pytest_runtest_makereport(item: pytest.Item) -> Generator[None]:
     outcome = yield
     report = cast(Any, outcome).get_result()
     if _report_outcome_category(report) is None:
@@ -310,9 +308,15 @@ def integration_targets(pytestconfig: pytest.Config) -> IntegrationTargets:
 
 @pytest.fixture(scope="session")
 def session_credentials(pytestconfig: pytest.Config) -> SessionCredentials | None:
+    username = pytestconfig.getoption("--username")
+    sessionfile = pytestconfig.getoption("--sessionfile")
+    if username and sessionfile:
+        sessionfile = str(
+            pytestconfig.invocation_params.dir / Path(sessionfile).expanduser()
+        )
     return load_session_credentials(
-        username=pytestconfig.getoption("--username"),
-        sessionfile=pytestconfig.getoption("--sessionfile"),
+        username=username,
+        sessionfile=sessionfile,
     )
 
 

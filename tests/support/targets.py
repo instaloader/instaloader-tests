@@ -76,6 +76,6 @@ def load_targets(
 
 
 def require_target(value: str | None, *, target_key: TargetKey) -> str:
-    if value:
-        return value
-    pytest.skip(f"configure {target_option(target_key).option_name}")
+    if not value:
+        pytest.skip(f"configure {target_option(target_key).option_name}")
+    return value
