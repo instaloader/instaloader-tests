@@ -394,14 +394,14 @@ files = [
 
 [[package]]
 name = "instaloader"
-version = "4.16.1"
+version = "4.16.2"
 description = "Download pictures (or videos) along with their captions and other metadata from Instagram."
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "instaloader-4.16.1-py3-none-any.whl", hash = "sha256:b32f1b0ace9fc0ac78a7e4b75f2f26f440daa89a129ba07e88817bdfb4b3e38e"},
-    {file = "instaloader-4.16.1.tar.gz", hash = "sha256:5613cbe1bf1f24c19c955e3fd063ada9809ec442da76e9b4753bb1bf817d21ac"},
+    {file = "instaloader-4.16.2-py3-none-any.whl", hash = "sha256:b1ca134c828bc596e74761ecbddf5a33718a47d4d76de7cfd105a2c38664bcc6"},
+    {file = "instaloader-4.16.2.tar.gz", hash = "sha256:cf1ac032b063a2033a78919ac511bf750d43274150a6f65753d21573704f0886"},
 ]
 
 [package.dependencies]
